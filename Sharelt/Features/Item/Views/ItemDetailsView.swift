@@ -60,8 +60,8 @@ struct ItemDetailsView: View {
                         .foregroundStyle(.white)
                 }
                 .buttonStyle(.plain)
-                .disabled(originalItem == item)
-                .opacity(originalItem == item ? 0.5 : 1)
+                .disabled(originalItem == item || !viewModel.isFormValid(item: item))
+                .opacity(originalItem == item || !viewModel.isFormValid(item: item) ? 0.5 : 1)
                 
                 Button("Slet genstand") {
                     viewModel.deleteItem(item: item)
