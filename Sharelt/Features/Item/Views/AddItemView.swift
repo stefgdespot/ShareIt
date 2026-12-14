@@ -1,0 +1,82 @@
+import SwiftUI
+
+struct AddItemView: View {
+    @Environment(\.dismiss) private var dismiss
+    
+    @State private var viewModel: AddItemViewModel
+    
+    init(itemStore: ItemStore) {
+        _viewModel = State(initialValue: AddItemViewModel(itemStore: itemStore))
+    }
+    
+    var body: some View {
+        Form {
+            Section("Titel") {
+                TextField("Titel", text: $viewModel.title)
+            }
+            
+            Section("Beskrivelse") {
+                TextEditor(text: $viewModel.description)
+                    .frame(minHeight: 150)
+            }
+            
+            Picker("Kategori", selection: $viewModel.category) {
+                Text("Vælg")
+                    .tag(nil as ItemCategory?)
+
+                ForEach(ItemCategory.allCases, id: \.self) { category in
+                    Text(category.title)
+                        .tag(category as ItemCategory?)
+                }
+            }
+            
+            Section("Status") {
+                Picker("Status", selection: $viewModel.status) {
+                    Text("Vælg")
+                        .tag(nil as ItemStatus?)
+                    
+                    ForEach(ItemStatus.allCases, id: \.self) { status in
+                        Text(status.title)
+                            .tag(status)
+                    }
+                }
+            }
+            
+            Section {
+                Button {
+                    viewModel.addItem()
+                    dismiss()
+                } label: {
+                    Text("Tilføj")
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .frame(height: 50)
+                        .font(.headline)
+                        .background(.green, in: .capsule)
+                        .foregroundStyle(.white)
+                }
+                .buttonStyle(.plain)
+                .disabled(!viewModel.isFormValid)
+            }
+            .listRowInsets(EdgeInsets())
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+        }
+        .scrollDismissesKeyboard(.immediately)
+        .navigationTitle("Tilføj genstand")
+        .navigationBarTitleDisplayMode(.large)
+        .alert(item: $viewModel.alert) { alert in
+            switch alert {
+            case .noCategory:
+                Alert(title: Text("Ingen kategori valgt"), message: Text("Du har ikke valgt nogen kategori."))
+            case .noStatus:
+                Alert(title: Text("Ingen status valgt"), message: Text("Du har ikke valgt nogen status."))
+            }
+        }
+    }
+}
+
+#Preview {
+    NavigationStack {
+        AddItemView(itemStore: ItemStore())
+    }
+}

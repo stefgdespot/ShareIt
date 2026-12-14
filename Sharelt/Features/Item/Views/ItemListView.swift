@@ -55,7 +55,7 @@ struct ItemListView: View {
         .navigationDestination(for: ItemRoute.self) { route in
             switch route {
             case .addItem:
-                EmptyView()
+                AddItemView(itemStore: itemStore)
             case .itemDetails(let item):
                 ItemDetailsView(item: item, itemStore: itemStore)
             }
