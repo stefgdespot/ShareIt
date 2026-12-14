@@ -1,9 +1,11 @@
 import Foundation
 
-struct Item: Identifiable {
+struct Item: Identifiable, Hashable {
     let id = UUID()
-    let title: String
-    let description: String
-    let category: ItemCategory
-    let status: ItemStatus
+    var title: String
+    var description: String
+    var category: ItemCategory
+    var status: ItemStatus
+    
+    static let mockItem: Item = .init(title: "Værktøj", description: "Dette er et værktøj som bruges til at vises.", category: .tools, status: .available)
 }

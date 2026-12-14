@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 
-enum ItemStatus {
+enum ItemStatus: CaseIterable {
     case available
     case borrowed
     

@@ -1,35 +1,63 @@
 import SwiftUI
 
 struct ItemListView: View {
-    @State private var viewModel = ItemListViewModel()
+    @State private var itemStore: ItemStore
+    @State private var viewModel: ItemListViewModel
+    
+    init() {
+        let itemStore = ItemStore()
+        
+        _itemStore = State(initialValue: itemStore)
+        _viewModel = State(initialValue: ItemListViewModel(itemStore: itemStore))
+    }
     
     var body: some View {
-        List(viewModel.items) { item in
-            HStack {
-                VStack(alignment: .leading) {
-                    Text(item.title)
-                        .font(.headline)
-                    
-                    Text("Kategori: \(item.category.title)")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+        List {
+            if itemStore.items.isEmpty {
+                ContentUnavailableView(
+                    "Ingen genstande",
+                    systemImage: "cube",
+                    description: Text("Der er ingen genstande endnu.")
+                )
+            } else {
+                ForEach(itemStore.items) { item in
+                    NavigationLink(value: ItemRoute.itemDetails(item)) {
+                        HStack {
+                            VStack(alignment: .leading) {
+                                Text(item.title)
+                                    .font(.headline)
+                                
+                                Text("Kategori: \(item.category.title)")
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                            }
+                            
+                            Spacer()
+                            
+                            Text(item.status.title)
+                                .foregroundStyle(item.status.color)
+                        }
+                    }
+                    .foregroundStyle(.primary)
                 }
-                
-                Spacer()
-                
-                Text(item.status.title)
-                    .foregroundStyle(item.status.color)
             }
         }
         .navigationTitle("Genstande")
+        .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    
-                } label: {
+                NavigationLink(value: ItemRoute.addItem) {
                     Image(systemName: "plus")
                 }
                 .foregroundStyle(.primary)
+            }
+        }
+        .navigationDestination(for: ItemRoute.self) { route in
+            switch route {
+            case .addItem:
+                EmptyView()
+            case .itemDetails(let item):
+                ItemDetailsView(item: item, itemStore: itemStore)
             }
         }
     }
