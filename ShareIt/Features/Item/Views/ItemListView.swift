@@ -40,6 +40,9 @@ struct ItemListView: View {
                     }
                     .foregroundStyle(.primary)
                 }
+                .onDelete { indexSet in
+                    viewModel.deleteItem(indexSet: indexSet)
+                }
             }
         }
         .navigationTitle("Genstande")
