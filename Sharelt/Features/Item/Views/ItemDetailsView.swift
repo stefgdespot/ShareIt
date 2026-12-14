@@ -57,7 +57,8 @@ struct ItemDetailsView: View {
                 }
                 
                 Button("Slet genstand") {
-                    
+                    viewModel.deleteItem(item: item)
+                    dismiss()
                 }
                 .frame(maxWidth: .infinity, alignment: .center)
                 .font(.headline)

@@ -14,4 +14,8 @@ final class ItemDetailsViewModel {
             itemStore.items[index] = item
         }
     }
+    
+    func deleteItem(item: Item) {
+        itemStore.items.removeAll(where: { $0.id == item.id })
+    }
 }
