@@ -6,41 +6,41 @@ struct ItemDetailsView: View {
     @State private var viewModel: ItemDetailsViewModel
     @State var item: Item
     
+    let originalItem: Item
+    
     init(item: Item, itemStore: ItemStore) {
         _viewModel = State(initialValue: ItemDetailsViewModel(itemStore: itemStore))
         _item = State(initialValue: item)
+        self.originalItem = item
     }
     
     var body: some View {
         Form {
-            HStack {
-                Text("Titel")
-                
-                Spacer()
-                
+            Section("Titel") {
                 TextField("Titel", text: $item.title)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.trailing)
-            }
-            
-            Picker("Kategori", selection: $item.category) {
-                ForEach(ItemCategory.allCases, id: \.self) { category in
-                    Text(category.title)
-                        .tag(category)
-                }
-            }
-            
-            Picker("Status", selection: $item.status) {
-                ForEach(ItemStatus.allCases, id: \.self) { status in
-                    Text(status.title)
-                        .tag(status)
-                }
             }
             
             Section("Beskrivelse") {
                 TextEditor(text: $item.description)
-                    .frame(minHeight: 200)
-                    .foregroundStyle(.secondary)
+                    .frame(minHeight: 150)
+            }
+            
+            Section("Kategori") {
+                Picker("Kategori", selection: $item.category) {
+                    ForEach(ItemCategory.allCases, id: \.self) { category in
+                        Text(category.title)
+                            .tag(category)
+                    }
+                }
+            }
+            
+            Section("Status") {
+                Picker("Status", selection: $item.status) {
+                    ForEach(ItemStatus.allCases, id: \.self) { status in
+                        Text(status.title)
+                            .tag(status)
+                    }
+                }
             }
             
             Section {
@@ -55,11 +55,15 @@ struct ItemDetailsView: View {
                         .background(.green, in: .capsule)
                         .foregroundStyle(.white)
                 }
+                .buttonStyle(.plain)
+                .disabled(originalItem == item)
+                .opacity(originalItem == item ? 0.5 : 1)
                 
                 Button("Slet genstand") {
                     viewModel.deleteItem(item: item)
                     dismiss()
                 }
+                .buttonStyle(.plain)
                 .frame(maxWidth: .infinity, alignment: .center)
                 .font(.headline)
                 .foregroundStyle(.red)
@@ -69,7 +73,7 @@ struct ItemDetailsView: View {
             .listRowBackground(Color.clear)
         }
         .scrollDismissesKeyboard(.immediately)
-        .navigationTitle("Detaljer")
+        .navigationTitle("Detaljer og rediger")
         .navigationBarTitleDisplayMode(.large)
     }
 }
