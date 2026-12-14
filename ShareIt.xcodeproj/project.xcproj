@@ -11,22 +11,22 @@
     ],
   },
   "files": [
-    { "kind": "folder", "path": "Sharelt", "target-membership": [ "Sharelt" ] },
-    { "kind": "folder", "path": "ShareltTests", "target-membership": [ "ShareltTests" ] },
+    { "kind": "folder", "path": "ShareIt", "target-membership": [ "ShareIt" ] },
+    { "kind": "folder", "path": "ShareItTests", "target-membership": [ "ShareItTests" ] },
     {
       "kind": "group",
       "name": "Products",
       "children": [
-        { "path": "<PRODUCTS>/Sharelt.app", "id": "000000000000000000000120", "type": "wrapper.application", "index": false },
-        { "path": "<PRODUCTS>/ShareltTests.xctest", "id": "60B08A4330D00B5A00E63973", "type": "wrapper.cfbundle", "index": false },
+        { "path": "<PRODUCTS>/ShareIt.app", "id": "000000000000000000000120", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/ShareItTests.xctest", "id": "60B08A4330D00B5A00E63973", "type": "wrapper.cfbundle", "index": false },
       ],
     },
   ],
   "targets": [
     {
-      "name": "Sharelt",
+      "name": "ShareIt",
       "id": "000000000000000100000000",
-      "product": "Products/Sharelt.app",
+      "product": "Products/ShareIt.app",
       "product-type": "application",
       "build-phases": [
         "compile-sources",
@@ -68,14 +68,14 @@
         "TARGETED_DEVICE_FAMILY": "1,2,7",
       },
     }, {
-      "name": "ShareltTests",
+      "name": "ShareItTests",
       "id": "60B08A4230D00B5A00E63973",
-      "product": "Products/ShareltTests.xctest",
+      "product": "Products/ShareItTests.xctest",
       "product-type": "bundle.unit-test",
       "last-swift-migration": "27.2",
-      "test-host-target": "Sharelt",
+      "test-host-target": "ShareIt",
       "dependencies": [
-        "Sharelt",
+        "ShareIt",
       ],
       "build-phases": [
         "compile-sources",
@@ -100,7 +100,7 @@
         "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
         "SWIFT_VERSION": "5.0",
         "TARGETED_DEVICE_FAMILY": "1,2",
-        "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/Sharelt.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Sharelt",
+        "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/ShareIt.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/ShareIt",
         "VALIDATE_PRODUCT[config=Release]": "YES",
       },
     },

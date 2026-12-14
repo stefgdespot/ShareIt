@@ -1,5 +1,5 @@
 import Testing
-@testable import Sharelt
+@testable import ShareIt
 
 struct ItemDetailsViewModelTests {
 
