@@ -13,21 +13,26 @@ struct AddItemView: View {
         Form {
             Section("Titel") {
                 TextField("Titel", text: $viewModel.title)
+                    .tint(.main)
             }
             
             Section("Beskrivelse") {
                 TextEditor(text: $viewModel.description)
                     .frame(minHeight: 150)
+                    .tint(.main)
             }
             
-            Picker("Kategori", selection: $viewModel.category) {
-                Text("Vælg")
-                    .tag(nil as ItemCategory?)
+            Section("Kategori") {
+                Picker("Kategori", selection: $viewModel.category) {
+                    Text("Vælg")
+                        .tag(nil as ItemCategory?)
 
-                ForEach(ItemCategory.allCases, id: \.self) { category in
-                    Text(category.title)
-                        .tag(category as ItemCategory?)
+                    ForEach(ItemCategory.allCases, id: \.self) { category in
+                        Text(category.title)
+                            .tag(category as ItemCategory?)
+                    }
                 }
+                .tint(.main)
             }
             
             Section("Status") {
@@ -40,6 +45,7 @@ struct AddItemView: View {
                             .tag(status)
                     }
                 }
+                .tint(.main)
             }
             
             Section {
@@ -51,7 +57,7 @@ struct AddItemView: View {
                         .frame(maxWidth: .infinity, alignment: .center)
                         .frame(height: 50)
                         .font(.headline)
-                        .background(.green, in: .capsule)
+                        .background(.main, in: .capsule)
                         .foregroundStyle(.white)
                 }
                 .buttonStyle(.plain)

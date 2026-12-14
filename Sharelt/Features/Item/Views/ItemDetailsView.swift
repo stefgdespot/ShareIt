@@ -18,11 +18,13 @@ struct ItemDetailsView: View {
         Form {
             Section("Titel") {
                 TextField("Titel", text: $item.title)
+                    .tint(.main)
             }
             
             Section("Beskrivelse") {
                 TextEditor(text: $item.description)
                     .frame(minHeight: 150)
+                    .tint(.main)
             }
             
             Section("Kategori") {
@@ -32,6 +34,7 @@ struct ItemDetailsView: View {
                             .tag(category)
                     }
                 }
+                .tint(.main)
             }
             
             Section("Status") {
@@ -41,6 +44,7 @@ struct ItemDetailsView: View {
                             .tag(status)
                     }
                 }
+                .tint(.main)
             }
             
             Section {
@@ -52,7 +56,7 @@ struct ItemDetailsView: View {
                         .frame(maxWidth: .infinity, alignment: .center)
                         .frame(height: 50)
                         .font(.headline)
-                        .background(.green, in: .capsule)
+                        .background(.main, in: .capsule)
                         .foregroundStyle(.white)
                 }
                 .buttonStyle(.plain)
