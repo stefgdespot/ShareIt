@@ -5,30 +5,28 @@ struct ItemDetailsView: View {
     @Environment(\.dismiss) private var dismiss
     
     @State private var viewModel: ItemDetailsViewModel
-    @State var item: Item
     
     @State private var showDeleteAlert = false
     
     init(item: Item, context: ModelContext) {
-        _viewModel = State(initialValue: ItemDetailsViewModel(context: context))
-        _item = State(initialValue: item)
+        _viewModel = State(initialValue: ItemDetailsViewModel(context: context, item: item))
     }
     
     var body: some View {
         Form {
             Section("Titel") {
-                TextField("Titel", text: $item.title)
+                TextField("Titel", text: $viewModel.title)
                     .tint(.main)
             }
             
             Section("Beskrivelse") {
-                TextEditor(text: $item.details)
+                TextEditor(text: $viewModel.details)
                     .frame(minHeight: 150)
                     .tint(.main)
             }
             
             Section("Kategori") {
-                Picker("Kategori", selection: $item.category) {
+                Picker("Kategori", selection: $viewModel.category) {
                     ForEach(ItemCategory.allCases, id: \.self) { category in
                         Text(category.title)
                             .tag(category)
@@ -38,7 +36,7 @@ struct ItemDetailsView: View {
             }
             
             Section("Status") {
-                Picker("Status", selection: $item.status) {
+                Picker("Status", selection: $viewModel.status) {
                     ForEach(ItemStatus.allCases, id: \.self) { status in
                         Text(status.title)
                             .tag(status)
@@ -49,7 +47,7 @@ struct ItemDetailsView: View {
             
             Section {
                 Button {
-                    viewModel.editItem(item: item)
+                    viewModel.editItem()
                     dismiss()
                 } label: {
                     Text("Rediger")
@@ -60,8 +58,8 @@ struct ItemDetailsView: View {
                         .foregroundStyle(.white)
                 }
                 .buttonStyle(.plain)
-                .disabled(!viewModel.isFormValid(item: item))
-                .opacity(!viewModel.isFormValid(item: item) ? 0.5 : 1)
+                .disabled(!viewModel.isFormValid)
+                .opacity(!viewModel.isFormValid ? 0.5 : 1)
                 
                 Button("Slet genstand") {
                     showDeleteAlert = true
@@ -81,7 +79,7 @@ struct ItemDetailsView: View {
         .alert("Slet genstand?", isPresented: $showDeleteAlert) {
             Button("Annuller", role: .cancel) {}
             Button("Slet", role: .destructive) {
-                viewModel.deleteItem(item: item)
+                viewModel.deleteItem()
                 dismiss()
             }
         } message: {

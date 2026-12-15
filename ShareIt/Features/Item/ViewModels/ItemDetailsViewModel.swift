@@ -12,18 +12,34 @@ final class ItemDetailsViewModel {
     
     private let context: ModelContext
     
+    private let item: Item
+    var title: String
+    var details: String
+    var category: ItemCategory
+    var status: ItemStatus
+    
     var alert: AlertType?
     
-    init(context: ModelContext) {
+    init(context: ModelContext, item: Item) {
         self.context = context
+        self.item = item
+        title = item.title
+        details = item.details
+        category = item.category
+        status = item.status
     }
     
-    func isFormValid(item: Item) -> Bool {
-        !item.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
-        !item.details.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    var isFormValid: Bool {
+        !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+        !details.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
     
-    func editItem(item: Item) {
+    func editItem() {
+        item.title = title
+        item.details = details
+        item.category = category
+        item.status = status
+        
         do {
             try context.save()
         } catch {
@@ -31,7 +47,7 @@ final class ItemDetailsViewModel {
         }
     }
     
-    func deleteItem(item: Item) {
+    func deleteItem() {
         do {
             context.delete(item)
             try context.save()
