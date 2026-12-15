@@ -5,6 +5,7 @@ import SwiftData
 @Observable
 final class ItemDetailsViewModel {
     enum AlertType: Identifiable, Hashable {
+        case deleteConfirmation
         case error(String)
         
         var id: Self { self }

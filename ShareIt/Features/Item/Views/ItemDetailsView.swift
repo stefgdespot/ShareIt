@@ -6,8 +6,6 @@ struct ItemDetailsView: View {
     
     @State private var viewModel: ItemDetailsViewModel
     
-    @State private var showDeleteAlert = false
-    
     init(item: Item, context: ModelContext) {
         _viewModel = State(initialValue: ItemDetailsViewModel(context: context, item: item))
     }
@@ -62,7 +60,7 @@ struct ItemDetailsView: View {
                 .opacity(!viewModel.isFormValid ? 0.5 : 1)
                 
                 Button("Slet genstand") {
-                    showDeleteAlert = true
+                    viewModel.alert = .deleteConfirmation
                 }
                 .buttonStyle(.plain)
                 .frame(maxWidth: .infinity, alignment: .center)
@@ -76,14 +74,21 @@ struct ItemDetailsView: View {
         .scrollDismissesKeyboard(.immediately)
         .navigationTitle("Detaljer og rediger")
         .navigationBarTitleDisplayMode(.large)
-        .alert("Slet genstand?", isPresented: $showDeleteAlert) {
-            Button("Annuller", role: .cancel) {}
-            Button("Slet", role: .destructive) {
-                viewModel.deleteItem()
-                dismiss()
+        .alert(item: $viewModel.alert) { alert in
+            switch alert {
+            case .deleteConfirmation:
+                Alert(
+                    title: Text("Slet genstand?"),
+                    message: Text("Er du sikker på at du vil slette denne genstand?"),
+                    primaryButton: .destructive(Text("Slet")) {
+                        viewModel.deleteItem()
+                        dismiss()
+                    },
+                    secondaryButton: .cancel(Text("Annuller"))
+                )
+            case .error(let message):
+                Alert(title: Text("Fejl"), message: Text(message))
             }
-        } message: {
-            Text("Er du sikker på at du vil slette denne genstand?")
         }
     }
 }
