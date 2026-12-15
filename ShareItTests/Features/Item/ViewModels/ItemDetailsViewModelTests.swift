@@ -1,59 +1,98 @@
 import Testing
+import SwiftData
 @testable import ShareIt
 
 struct ItemDetailsViewModelTests {
 
     @Test("Form is valid when all fields are filled.")
-    func formIsValidWhenAllFieldsAreFilled() {
-        let vm = ItemDetailsViewModel(itemStore: ItemStore())
+    func formIsValidWhenAllFieldsAreFilled() throws {
+        let container = try ModelContainer(
+            for: Item.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let vm = ItemDetailsViewModel(context: container.mainContext)
         
         #expect(vm.isFormValid(item: .mockItem))
     }
     
     @Test("Form is not valid when title is empty.")
-    func formIsNotValidWhenTitleIsEmpty() {
-        let vm = ItemDetailsViewModel(itemStore: ItemStore())
+    func formIsNotValidWhenTitleIsEmpty() throws {
+        let container = try ModelContainer(
+            for: Item.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let vm = ItemDetailsViewModel(context: container.mainContext)
         
-        let item = Item(title: "", description: "Beskrivelse", category: .tools, status: .available)
+        let item = Item(
+            title: "",
+            details: "Beskrivelse",
+            category: .tools,
+            status: .available
+        )
         
         #expect(!vm.isFormValid(item: item))
     }
     
     @Test("Form is not valid when description is empty.")
-    func formIsNotValidWhenDescriptionIsEmpty() {
-        let vm = ItemDetailsViewModel(itemStore: ItemStore())
+    func formIsNotValidWhenDescriptionIsEmpty() throws {
+        let container = try ModelContainer(
+            for: Item.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let vm = ItemDetailsViewModel(context: container.mainContext)
         
-        let item = Item(title: "Værktøjer", description: "", category: .tools, status: .available)
+        let item = Item(
+            title: "Værktøjer",
+            details: "",
+            category: .tools,
+            status: .available
+        )
         
         #expect(!vm.isFormValid(item: item))
     }
     
     @Test("editItem updates item.")
-    func editItemUpdatesItem() {
-        let store = ItemStore()
-        let vm = ItemDetailsViewModel(itemStore: store)
-
-        var item = Item.mockItem
-        store.items = [item]
-
+    func editItemUpdatesItem() throws {
+        let container = try ModelContainer(
+            for: Item.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = container.mainContext
+        let vm = ItemDetailsViewModel(context: context)
+        
+        let item = Item.mockItem
+        context.insert(item)
+        try context.save()
+        
         item.title = "Boremaskine"
         item.status = .borrowed
-
+        
         vm.editItem(item: item)
-
-        #expect(store.items.first?.title == "Boremaskine")
-        #expect(store.items.first?.status == .borrowed)
+        
+        let items: [Item] = try context.fetch(FetchDescriptor())
+        
+        #expect(items.first?.title == "Boremaskine")
+        #expect(items.first?.status == .borrowed)
+        #expect(!context.hasChanges)
     }
-    
+
     @Test("deleteItem deletes item.")
-    func deleteItemDeletesItem() {
-        let store = ItemStore()
-        let vm = ItemDetailsViewModel(itemStore: store)
+    func deleteItemDeletesItem() throws {
+        let container = try ModelContainer(
+            for: Item.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = container.mainContext
+        let vm = ItemDetailsViewModel(context: context)
         
-        store.items = [.mockItem]
+        let item = Item.mockItem
+        context.insert(item)
+        try context.save()
         
-        vm.deleteItem(item: .mockItem)
+        vm.deleteItem(item: item)
         
-        #expect(store.items.count == 0)
+        let items: [Item] = try context.fetch(FetchDescriptor())
+        
+        #expect(items.count == 0)
     }
 }

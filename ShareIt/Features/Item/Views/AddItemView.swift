@@ -1,12 +1,13 @@
 import SwiftUI
+import SwiftData
 
 struct AddItemView: View {
     @Environment(\.dismiss) private var dismiss
     
     @State private var viewModel: AddItemViewModel
     
-    init(itemStore: ItemStore) {
-        _viewModel = State(initialValue: AddItemViewModel(itemStore: itemStore))
+    init(context: ModelContext) {
+        _viewModel = State(initialValue: AddItemViewModel(context: context))
     }
     
     var body: some View {
@@ -17,7 +18,7 @@ struct AddItemView: View {
             }
             
             Section("Beskrivelse") {
-                TextEditor(text: $viewModel.description)
+                TextEditor(text: $viewModel.details)
                     .frame(minHeight: 150)
                     .tint(.main)
             }
@@ -76,13 +77,21 @@ struct AddItemView: View {
                 Alert(title: Text("Ingen kategori valgt"), message: Text("Du har ikke valgt nogen kategori."))
             case .noStatus:
                 Alert(title: Text("Ingen status valgt"), message: Text("Du har ikke valgt nogen status."))
+            case .error(let message):
+                Alert(title: Text("Fejl"), message: Text(message))
             }
         }
     }
 }
 
 #Preview {
+    let container = try! ModelContainer(
+        for: Item.self,
+        configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+    )
+    
     NavigationStack {
-        AddItemView(itemStore: ItemStore())
+        AddItemView(context: container.mainContext)
     }
+    .modelContainer(container)
 }

@@ -1,11 +1,23 @@
 import Foundation
+import SwiftData
 
-struct Item: Identifiable, Hashable {
-    let id = UUID()
+@Model
+final class Item {
+    var id: UUID
     var title: String
-    var description: String
+    var details: String
     var category: ItemCategory
     var status: ItemStatus
     
-    static let mockItem: Item = .init(title: "Værktøj", description: "Dette er et værktøj som bruges til at vises.", category: .tools, status: .available)
+    init(title: String, details: String, category: ItemCategory, status: ItemStatus) {
+        id = UUID()
+        self.title = title
+        self.details = details
+        self.category = category
+        self.status = status
+    }
+    
+    static var mockItem: Item {
+        Item(title: "Værktøj", details: "Dette er et værktøj som bruges til at vises.", category: .tools, status: .available)
+    }
 }

@@ -1,26 +1,28 @@
 import SwiftUI
+import SwiftData
 
 struct ItemListView: View {
-    @State private var itemStore: ItemStore
     @State private var viewModel: ItemListViewModel
     
-    init() {
-        let itemStore = ItemStore()
-        
-        _itemStore = State(initialValue: itemStore)
-        _viewModel = State(initialValue: ItemListViewModel(itemStore: itemStore))
+    @Query private var items: [Item]
+    
+    private let context: ModelContext
+    
+    init(context: ModelContext) {
+        _viewModel = State(initialValue: ItemListViewModel(context: context))
+        self.context = context
     }
     
     var body: some View {
         List {
-            if itemStore.items.isEmpty {
+            if items.isEmpty {
                 ContentUnavailableView(
                     "Ingen genstande",
                     systemImage: "cube",
                     description: Text("Der er ingen genstande endnu.")
                 )
             } else {
-                ForEach(itemStore.items) { item in
+                ForEach(items) { item in
                     NavigationLink(value: ItemRoute.itemDetails(item)) {
                         HStack {
                             VStack(alignment: .leading) {
@@ -39,9 +41,14 @@ struct ItemListView: View {
                         }
                     }
                     .foregroundStyle(.primary)
-                }
-                .onDelete { indexSet in
-                    viewModel.deleteItem(indexSet: indexSet)
+                    .swipeActions {
+                        Button {
+                            viewModel.deleteItem(item: item)
+                        } label: {
+                            Label("Slet", systemImage: "trash")
+                        }
+                        .tint(.red)
+                    }
                 }
             }
         }
@@ -55,19 +62,31 @@ struct ItemListView: View {
                 .foregroundStyle(.primary)
             }
         }
+        .alert(item: $viewModel.alert) { alert in
+            switch alert {
+            case .error(let message):
+                Alert(title: Text("Fejl"), message: Text(message))
+            }
+        }
         .navigationDestination(for: ItemRoute.self) { route in
             switch route {
             case .addItem:
-                AddItemView(itemStore: itemStore)
+                AddItemView(context: context)
             case .itemDetails(let item):
-                ItemDetailsView(item: item, itemStore: itemStore)
+                ItemDetailsView(item: item, context: context)
             }
         }
     }
 }
 
 #Preview {
+    let container = try! ModelContainer(
+        for: Item.self,
+        configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+    )
+    
     NavigationStack {
-        ItemListView()
+        ItemListView(context: container.mainContext)
     }
+    .modelContainer(container)
 }

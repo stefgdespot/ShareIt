@@ -1,6 +1,6 @@
 import Foundation
 
-enum ItemCategory: CaseIterable {
+enum ItemCategory: CaseIterable, Codable {
     case tools
     case projector
     case bikes

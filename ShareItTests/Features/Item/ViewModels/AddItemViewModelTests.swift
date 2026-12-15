@@ -1,13 +1,18 @@
 import Testing
+import SwiftData
 @testable import ShareIt
 
 struct AddItemViewModelTests {
 
     @Test("Form is valid when all fields are filled.")
-    func formIsValidWhenAllFieldsAreFilled() {
-        let vm = AddItemViewModel(itemStore: ItemStore())
+    func formIsValidWhenAllFieldsAreFilled() throws {
+        let container = try ModelContainer(
+            for: Item.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let vm = AddItemViewModel(context: container.mainContext)
         vm.title = "Værktøj"
-        vm.description = "Dette er et værktøj som bruges til at vises."
+        vm.details = "Dette er et værktøj som bruges til at vises."
         vm.category = .tools
         vm.status = .available
         
@@ -15,9 +20,13 @@ struct AddItemViewModelTests {
     }
     
     @Test("Form is not valid when title is empty.")
-    func formIsNotValidWhenTitleIsEmpty() {
-        let vm = AddItemViewModel(itemStore: ItemStore())
-        vm.description = "Dette er et værktøj som bruges til at vises."
+    func formIsNotValidWhenTitleIsEmpty() throws {
+        let container = try ModelContainer(
+            for: Item.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let vm = AddItemViewModel(context: container.mainContext)
+        vm.details = "Dette er et værktøj som bruges til at vises."
         vm.category = .tools
         vm.status = .available
         
@@ -25,8 +34,12 @@ struct AddItemViewModelTests {
     }
     
     @Test("Form is not valid when description is empty.")
-    func formIsNotValidWhenDescriptionIsEmpty() {
-        let vm = AddItemViewModel(itemStore: ItemStore())
+    func formIsNotValidWhenDescriptionIsEmpty() throws {
+        let container = try ModelContainer(
+            for: Item.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let vm = AddItemViewModel(context: container.mainContext)
         vm.title = "Værktøj"
         vm.category = .tools
         vm.status = .available
@@ -35,64 +48,87 @@ struct AddItemViewModelTests {
     }
     
     @Test("Form is not valid when category is nil.")
-    func formIsNotValidWhenCategoryIsNil() {
-        let vm = AddItemViewModel(itemStore: ItemStore())
+    func formIsNotValidWhenCategoryIsNil() throws {
+        let container = try ModelContainer(
+            for: Item.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let vm = AddItemViewModel(context: container.mainContext)
         vm.title = "Værktøj"
-        vm.description = "Dette er et værktøj som bruges til at vises."
+        vm.details = "Dette er et værktøj som bruges til at vises."
         vm.status = .available
         
         #expect(!vm.isFormValid)
     }
     
     @Test("Form is not valid when status is nil.")
-    func formIsNotValidWhenStatusIsNil() {
-        let vm = AddItemViewModel(itemStore: ItemStore())
+    func formIsNotValidWhenStatusIsNil() throws {
+        let container = try ModelContainer(
+            for: Item.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let vm = AddItemViewModel(context: container.mainContext)
         vm.title = "Værktøj"
-        vm.description = "Dette er et værktøj som bruges til at vises."
+        vm.details = "Dette er et værktøj som bruges til at vises."
         vm.category = .tools
         
         #expect(!vm.isFormValid)
     }
     
     @Test("addItem shows noCategory alert when category is nil and does not add item.")
-    func addItemShowsNoCategoryAlertWhenCategoryIsNilAndDoesNotAddItem() {
-        let store = ItemStore()
-        let vm = AddItemViewModel(itemStore: store)
+    func addItemShowsNoCategoryAlertWhenCategoryIsNilAndDoesNotAddItem() throws {
+        let container = try ModelContainer(
+            for: Item.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let vm = AddItemViewModel(context: container.mainContext)
         vm.title = "Værktøj"
-        vm.description = "Dette er et værktøj som bruges til at vises."
+        vm.details = "Dette er et værktøj som bruges til at vises."
         vm.status = .available
         
         vm.addItem()
         
+        let items: [Item] = try container.mainContext.fetch(FetchDescriptor())
+        
         #expect(vm.alert == .noCategory)
-        #expect(store.items.count == 0)
+        #expect(items.count == 0)
     }
     
     @Test("addItem shows noStatus alert when status is nil and does not add item.")
-    func addItemShowsNoStatusAlertWhenStatusIsNilAndDoesNotAddItem() {
-        let store = ItemStore()
-        let vm = AddItemViewModel(itemStore: store)
+    func addItemShowsNoStatusAlertWhenStatusIsNilAndDoesNotAddItem() throws {
+        let container = try ModelContainer(
+            for: Item.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let vm = AddItemViewModel(context: container.mainContext)
         vm.title = "Værktøj"
-        vm.description = "Dette er et værktøj som bruges til at vises."
+        vm.details = "Dette er et værktøj som bruges til at vises."
         vm.category = .tools
         
         vm.addItem()
         
+        let items: [Item] = try container.mainContext.fetch(FetchDescriptor())
+        
         #expect(vm.alert == .noStatus)
-        #expect(store.items.count == 0)
+        #expect(items.count == 0)
     }
     
     @Test("addItem adds item when all fields are filled.")
-    func addItemAddsItemWhenAllFieldsAreFilled() {
-        let store = ItemStore()
-        let vm = AddItemViewModel(itemStore: store)
+    func addItemAddsItemWhenAllFieldsAreFilled() throws {
+        let container = try ModelContainer(
+            for: Item.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let vm = AddItemViewModel(context: container.mainContext)
         vm.title = "Værktøj"
-        vm.description = "Dette er et værktøj som bruges til at vises."
+        vm.details = "Dette er et værktøj som bruges til at vises."
         vm.category = .tools
         vm.status = .available
         
         vm.addItem()
         
-        #expect(store.items.count == 1)
+        let items: [Item] = try container.mainContext.fetch(FetchDescriptor())
+        
+        #expect(items.count == 1)
     }
 }

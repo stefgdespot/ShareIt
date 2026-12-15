@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 struct ItemDetailsView: View {
     @Environment(\.dismiss) private var dismiss
@@ -6,14 +7,11 @@ struct ItemDetailsView: View {
     @State private var viewModel: ItemDetailsViewModel
     @State var item: Item
     
-    let originalItem: Item
-    
     @State private var showDeleteAlert = false
     
-    init(item: Item, itemStore: ItemStore) {
-        _viewModel = State(initialValue: ItemDetailsViewModel(itemStore: itemStore))
+    init(item: Item, context: ModelContext) {
+        _viewModel = State(initialValue: ItemDetailsViewModel(context: context))
         _item = State(initialValue: item)
-        self.originalItem = item
     }
     
     var body: some View {
@@ -24,7 +22,7 @@ struct ItemDetailsView: View {
             }
             
             Section("Beskrivelse") {
-                TextEditor(text: $item.description)
+                TextEditor(text: $item.details)
                     .frame(minHeight: 150)
                     .tint(.main)
             }
@@ -62,8 +60,8 @@ struct ItemDetailsView: View {
                         .foregroundStyle(.white)
                 }
                 .buttonStyle(.plain)
-                .disabled(originalItem == item || !viewModel.isFormValid(item: item))
-                .opacity(originalItem == item || !viewModel.isFormValid(item: item) ? 0.5 : 1)
+                .disabled(!viewModel.isFormValid(item: item))
+                .opacity(!viewModel.isFormValid(item: item) ? 0.5 : 1)
                 
                 Button("Slet genstand") {
                     showDeleteAlert = true
@@ -93,7 +91,13 @@ struct ItemDetailsView: View {
 }
 
 #Preview {
+    let container = try! ModelContainer(
+        for: Item.self,
+        configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+    )
+    
     NavigationStack {
-        ItemDetailsView(item: .mockItem, itemStore: ItemStore())
+        ItemDetailsView(item: .mockItem, context: container.mainContext)
     }
+    .modelContainer(container)
 }

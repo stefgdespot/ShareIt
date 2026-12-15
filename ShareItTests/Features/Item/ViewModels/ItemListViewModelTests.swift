@@ -1,15 +1,26 @@
 import Testing
+import SwiftData
 @testable import ShareIt
 
 struct ItemListViewModelTests {
 
-    @Test("fetchItems fetches 4 items and saves it on itemStore.items.")
-    func fetchItemsFetches4ItemsAndSavesItOnItemStoreItems() {
-        let store = ItemStore()
-        let vm = ItemListViewModel(itemStore: store)
+    @Test("deleteItem removes item.")
+    func deleteItemRemovesItem() throws {
+        let container = try ModelContainer(
+            for: Item.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = container.mainContext
+        let vm = ItemListViewModel(context: context)
         
-        vm.fetchItems()
+        let item = Item.mockItem
+        context.insert(item)
+        try context.save()
         
-        #expect(store.items.count == 4)
+        vm.deleteItem(item: item)
+        
+        let items: [Item] = try context.fetch(FetchDescriptor())
+        
+        #expect(items.count == 0)
     }
 }

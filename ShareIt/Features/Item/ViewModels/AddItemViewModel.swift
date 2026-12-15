@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 
 @MainActor
 @Observable
@@ -6,25 +7,26 @@ final class AddItemViewModel {
     enum AlertType: Identifiable, Hashable {
         case noCategory
         case noStatus
+        case error(String)
         
         var id: Self { self }
     }
     
-    private let itemStore: ItemStore
+    private let context: ModelContext
     
     var title = ""
-    var description = ""
+    var details = ""
     var category: ItemCategory?
     var status: ItemStatus?
     var alert: AlertType?
     
-    init(itemStore: ItemStore) {
-        self.itemStore = itemStore
+    init(context: ModelContext) {
+        self.context = context
     }
     
     var isFormValid: Bool {
         !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
-        !description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+        !details.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
         category != nil &&
         status != nil
     }
@@ -40,8 +42,13 @@ final class AddItemViewModel {
             return
         }
         
-        let item = Item(title: title, description: description, category: category, status: status)
+        let item = Item(title: title, details: details, category: category, status: status)
         
-        itemStore.items.insert(item, at: 0)
+        do {
+            context.insert(item)
+            try context.save()
+        } catch {
+            alert = .error(error.localizedDescription)
+        }
     }
 }

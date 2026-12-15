@@ -1,27 +1,29 @@
 import Foundation
-import SwiftUI
+import SwiftData
 
 @MainActor
 @Observable
 final class ItemListViewModel {
-    private let itemStore: ItemStore
-    
-    init(itemStore: ItemStore) {
-        self.itemStore = itemStore
+    enum AlertType: Identifiable, Hashable {
+        case error(String)
         
-        fetchItems()
+        var id: Self { self }
     }
     
-    func fetchItems() {
-        itemStore.items = [
-            .mockItem,
-            .init(title: "Projektorer", description: "Dette er projektorer som bruges til at vises.", category: .projector, status: .available),
-            .init(title: "Firmacykler", description: "Dette er firmacykler som man kan cykle på, og det bruges til at vises.", category: .bikes, status: .borrowed),
-            .init(title: "Ledige parkeringspladser", description: "Dette er ledige parkeringspladser som bruges til at vises.", category: .parkingSpots, status: .available)
-        ]
+    private let context: ModelContext
+    
+    var alert: AlertType?
+    
+    init(context: ModelContext) {
+        self.context = context
     }
     
-    func deleteItem(indexSet: IndexSet) {
-        itemStore.items.remove(atOffsets: indexSet)
+    func deleteItem(item: Item) {
+        do {
+            context.delete(item)
+            try context.save()
+        } catch {
+            alert = .error(error.localizedDescription)
+        }
     }
 }

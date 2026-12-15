@@ -1,26 +1,42 @@
 import Foundation
+import SwiftData
 
 @MainActor
 @Observable
 final class ItemDetailsViewModel {
-    private let itemStore: ItemStore
+    enum AlertType: Identifiable, Hashable {
+        case error(String)
+        
+        var id: Self { self }
+    }
     
-    init(itemStore: ItemStore) {
-        self.itemStore = itemStore
+    private let context: ModelContext
+    
+    var alert: AlertType?
+    
+    init(context: ModelContext) {
+        self.context = context
     }
     
     func isFormValid(item: Item) -> Bool {
         !item.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
-        !item.description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        !item.details.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
     
     func editItem(item: Item) {
-        if let index = itemStore.items.firstIndex(where: { $0.id == item.id }) {
-            itemStore.items[index] = item
+        do {
+            try context.save()
+        } catch {
+            alert = .error(error.localizedDescription)
         }
     }
     
     func deleteItem(item: Item) {
-        itemStore.items.removeAll(where: { $0.id == item.id })
+        do {
+            context.delete(item)
+            try context.save()
+        } catch {
+            alert = .error(error.localizedDescription)
+        }
     }
 }
