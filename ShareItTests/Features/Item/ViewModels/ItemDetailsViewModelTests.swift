@@ -10,9 +10,9 @@ struct ItemDetailsViewModelTests {
             for: Item.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
-        let vm = ItemDetailsViewModel(context: container.mainContext)
+        let vm = ItemDetailsViewModel(context: container.mainContext, item: .mockItem)
         
-        #expect(vm.isFormValid(item: .mockItem))
+        #expect(vm.isFormValid)
     }
     
     @Test("Form is not valid when title is empty.")
@@ -21,7 +21,6 @@ struct ItemDetailsViewModelTests {
             for: Item.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
-        let vm = ItemDetailsViewModel(context: container.mainContext)
         
         let item = Item(
             title: "",
@@ -30,7 +29,9 @@ struct ItemDetailsViewModelTests {
             status: .available
         )
         
-        #expect(!vm.isFormValid(item: item))
+        let vm = ItemDetailsViewModel(context: container.mainContext, item: item)
+        
+        #expect(!vm.isFormValid)
     }
     
     @Test("Form is not valid when description is empty.")
@@ -39,7 +40,6 @@ struct ItemDetailsViewModelTests {
             for: Item.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
-        let vm = ItemDetailsViewModel(context: container.mainContext)
         
         let item = Item(
             title: "Værktøjer",
@@ -48,7 +48,9 @@ struct ItemDetailsViewModelTests {
             status: .available
         )
         
-        #expect(!vm.isFormValid(item: item))
+        let vm = ItemDetailsViewModel(context: container.mainContext, item: item)
+        
+        #expect(!vm.isFormValid)
     }
     
     @Test("editItem updates item.")
@@ -58,7 +60,6 @@ struct ItemDetailsViewModelTests {
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
         let context = container.mainContext
-        let vm = ItemDetailsViewModel(context: context)
         
         let item = Item.mockItem
         context.insert(item)
@@ -67,7 +68,9 @@ struct ItemDetailsViewModelTests {
         item.title = "Boremaskine"
         item.status = .borrowed
         
-        vm.editItem(item: item)
+        let vm = ItemDetailsViewModel(context: context, item: item)
+        
+        vm.editItem()
         
         let items: [Item] = try context.fetch(FetchDescriptor())
         
@@ -83,13 +86,14 @@ struct ItemDetailsViewModelTests {
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
         let context = container.mainContext
-        let vm = ItemDetailsViewModel(context: context)
         
         let item = Item.mockItem
         context.insert(item)
         try context.save()
         
-        vm.deleteItem(item: item)
+        let vm = ItemDetailsViewModel(context: context, item: item)
+        
+        vm.deleteItem()
         
         let items: [Item] = try context.fetch(FetchDescriptor())
         
